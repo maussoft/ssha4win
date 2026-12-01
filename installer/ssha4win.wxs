@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI definition, built with wixl (msitools) by release.sh:
+  wixl -a x64 -D Version=x.y.z -D FileVersion=x.y.z.b -D ExePath=... -D IconPath=... -o out.msi ssha4win.wxs
+  It installs per user, without admin rights, into %LOCALAPPDATA%\Programs\ssha4win.
+  The UpgradeCode must never change, so new versions replace old ones.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ssha4win" Language="1033" Version="$(var.Version)"
+           Manufacturer="Maurits van der Schee" UpgradeCode="CF7F60E2-95A7-4F15-9D63-AE9FF4CFB320">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             Description="ssha4win $(var.Version)" Comments="SSH agent for Windows in the notification area"/>
+    <Media Id="1" Cabinet="ssha4win.cab" EmbedCab="yes"/>
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of ssha4win is already installed."/>
+
+    <Icon Id="ssha4win.ico" SourceFile="$(var.IconPath)"/>
+    <Property Id="ARPPRODUCTICON" Value="ssha4win.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mevdschee/ssha4win"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="ssha4win">
+            <!-- Per-user components need a registry key path, not the file. -->
+            <Component Id="MainExecutable" Guid="*" Win64="yes">
+              <!-- The version must be set: an unversioned file never replaces
+                   the versioned exe of the old install during an upgrade, and
+                   removing the old version then deletes it. -->
+              <File Id="ssha4win.exe" Name="ssha4win.exe" Source="$(var.ExePath)"
+                    DefaultVersion="$(var.FileVersion)"/>
+              <RemoveFolder Id="RemoveInstallDir" On="uninstall"/>
+              <RegistryValue Root="HKCU" Key="Software\ssha4win" Name="exe"
+                             Type="integer" Value="1" KeyPath="yes"/>
+            </Component>
+            <!-- "ssha4win" works in the Run box and the address bar. -->
+            <Component Id="AppPath" Guid="*" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\ssha4win" Name="apppath"
+                             Type="integer" Value="1" KeyPath="yes"/>
+              <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\ssha4win.exe"
+                             Type="string" Value="[INSTALLDIR]ssha4win.exe"/>
+            </Component>
+            <!-- Windows starts the agent when the user signs in. The command
+                 is written here and not by the program, so that uninstalling
+                 removes it. With the autostart flag the program does not stay
+                 when "Start ssha4win when I sign in" is switched off in its
+                 settings. -->
+            <Component Id="Autostart" Guid="*" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\ssha4win" Name="autostart"
+                             Type="integer" Value="1" KeyPath="yes"/>
+              <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                             Name="ssha4win" Type="string"
+                             Value="&quot;[INSTALLDIR]ssha4win.exe&quot; --autostart"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartMenuShortcut" Guid="*">
+          <Shortcut Id="ssha4winShortcut" Name="ssha4win" Description="SSH agent in the notification area"
+                    Target="[INSTALLDIR]ssha4win.exe" WorkingDirectory="INSTALLDIR"/>
+          <RegistryValue Root="HKCU" Key="Software\ssha4win" Name="shortcut"
+                         Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Level="1">
+      <ComponentRef Id="MainExecutable"/>
+      <ComponentRef Id="AppPath"/>
+      <ComponentRef Id="Autostart"/>
+      <ComponentRef Id="StartMenuShortcut"/>
+    </Feature>
+  </Product>
+</Wix>

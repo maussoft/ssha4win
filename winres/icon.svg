@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!--
+    The ssha4win icon: a key that lies flat, with a round bow on the left
+    and two teeth on the right. No backdrop. Everything sits on a 16 unit
+    grid, so it stays readable at 16 px (one grid unit is one pixel there),
+    which is the size of the icon in the notification area.
+
+    This green key is the program, and in the notification area it means
+    that a key is unlocked. tools/genicon renders it to PNG, and makes the
+    grey key (all keys locked) and the amber key (a key is signing) from it
+    by replacing the two colours of the gradient.
+  -->
+  <defs>
+    <linearGradient id="key" gradientUnits="userSpaceOnUse" x1="16" y1="64" x2="240" y2="192">
+      <stop offset="0" stop-color="#5BD46D"/>
+      <stop offset="1" stop-color="#1F9D3A"/>
+    </linearGradient>
+  </defs>
+
+  <g fill="url(#key)">
+    <!-- shaft and teeth -->
+    <rect x="112" y="112" width="128" height="32" rx="8"/>
+    <rect x="176" y="128" width="16" height="48" rx="4"/>
+    <rect x="208" y="128" width="32" height="64" rx="4"/>
+    <!-- bow, with the hole for the key ring -->
+    <path fill-rule="evenodd" d="M16,128 a64,64 0 1,0 128,0 a64,64 0 1,0 -128,0 Z M40,128 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0 Z"/>
+  </g>
+</svg>

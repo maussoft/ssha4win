@@ -1,0 +1,76 @@
+{
+  "RT_GROUP_ICON": {
+    "#1": {
+      "0000": [
+        "icon.png",
+        "icon48.png",
+        "icon32.png",
+        "icon24.png",
+        "icon20.png",
+        "icon16.png"
+      ]
+    },
+    "#2": {
+      "0000": [
+        "locked48.png",
+        "locked32.png",
+        "locked24.png",
+        "locked20.png",
+        "locked16.png"
+      ]
+    },
+    "#3": {
+      "0000": [
+        "busy48.png",
+        "busy32.png",
+        "busy24.png",
+        "busy20.png",
+        "busy16.png"
+      ]
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {
+          "name": "ssha4win",
+          "version": ""
+        },
+        "description": "SSH agent for Windows in the notification area",
+        "minimum-os": "win10",
+        "execution-level": "as invoker",
+        "ui-access": false,
+        "auto-elevate": false,
+        "dpi-awareness": "system",
+        "disable-theming": false,
+        "disable-window-filtering": false,
+        "high-resolution-scrolling-aware": false,
+        "ultra-high-resolution-scrolling-aware": false,
+        "long-path-aware": true,
+        "printer-driver-isolation": false,
+        "gdi-scaling": false,
+        "segment-heap": false,
+        "use-common-controls-v6": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "0.0.0.0",
+          "product_version": "0.0.0.0"
+        },
+        "info": {
+          "0409": {
+            "FileDescription": "ssha4win",
+            "FileVersion": "0.0.0",
+            "OriginalFilename": "ssha4win.exe",
+            "ProductName": "ssha4win",
+            "ProductVersion": "0.0.0"
+          }
+        }
+      }
+    }
+  }
+}
