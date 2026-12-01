@@ -12,6 +12,8 @@ The agent of Windows keeps every key you add, also after a restart, and has
 no way to switch one off for a while. ssha4win keeps a decrypted key in
 memory only, until you lock it, Windows is locked or the time you set is up.
 
+![ssha4win](screenshot3.png)
+
 ## Features
 
 - A key icon in the notification area: grey when every key is locked, green
@@ -38,6 +40,10 @@ memory only, until you lock it, Windows is locked or the time you set is up.
 - Checks for a newer release on request (Check for updates in the menu) and
   installs it, or opens the download page in a portable copy. Nothing is
   checked automatically.
+
+Settings in the menu has the choices for locking and for the use of the keys:
+
+![The settings of ssha4win](screenshot2.png)
 
 ## Using it
 
@@ -71,10 +77,15 @@ Since OpenSSH 8.9 ssh tells the agent which server a login is for, by the
 host key of that server. ssha4win looks the key up in your `known_hosts` to
 show a name ("Log in as git on github.com"); a server that is in there with a
 hashed name, or not at all, is shown by the fingerprint of its key. Older
-clients only tell the user name. A signature that Git makes for a commit
-(`gpg.format ssh`) is shown as "Sign a Git commit or tag". When the request
-came in through agent forwarding, the server it was forwarded to is shown
-too.
+versions of ssh and programs that are not OpenSSH only tell the user name. A
+signature that Git makes for a commit (`gpg.format ssh`) is shown as "Sign a
+Git commit or tag". When the request came in through agent forwarding, the
+server it was forwarded to is shown too.
+
+With "Ask before every use of a key" on, that is what the question shows,
+here for a login by [scp4win](https://github.com/mevdschee/scp4win):
+
+![The question before a key is used](screenshot1.png)
 
 All of this comes from the program that connects, so it is as trustworthy as
 that program. It is there to recognise what you started yourself, not to
