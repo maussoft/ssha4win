@@ -83,9 +83,9 @@ Git commit or tag". When the request came in through agent forwarding, the
 server it was forwarded to is shown too.
 
 With "Ask before every use of a key" on, that is what the question shows,
-here for a login by [scp4win](https://github.com/mevdschee/scp4win):
+here for a login by [srdp4win](https://github.com/mevdschee/srdp4win):
 
-![The question before a key is used](screenshot1.png)
+![The question before a key is used](screenshot4.png)
 
 All of this comes from the program that connects, so it is as trustworthy as
 that program. It is there to recognise what you started yourself, not to
