@@ -118,12 +118,13 @@ func TestPipe(t *testing.T) {
 		}
 	}
 
-	// Opened as a file, the way ssh.exe does it.
+	// Opened as a file, by a client that does one request at a time (see
+	// serial in clients_test.go for why it has to).
 	f, err := os.OpenFile(name, os.O_RDWR, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	signAndVerify(t, agent.NewClient(f), pub)
+	signAndVerify(t, agent.NewClient(serial{f}), pub)
 	f.Close()
 
 	// Several clients at the same time, one of which stays connected.
