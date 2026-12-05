@@ -58,16 +58,16 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.0.2.2",
-          "product_version": "0.0.2.2"
+          "file_version": "0.0.3.3",
+          "product_version": "0.0.3.3"
         },
         "info": {
           "0409": {
             "FileDescription": "ssha4win",
-            "FileVersion": "0.0.2",
+            "FileVersion": "0.0.3",
             "OriginalFilename": "ssha4win.exe",
             "ProductName": "ssha4win",
-            "ProductVersion": "0.0.2"
+            "ProductVersion": "0.0.3"
           }
         }
       }
