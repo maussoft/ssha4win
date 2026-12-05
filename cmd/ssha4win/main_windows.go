@@ -20,8 +20,8 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/mevdschee/ssha4win/internal/endpoint"
-	"github.com/mevdschee/ssha4win/internal/ui"
+	"github.com/maussoft/ssha4win/internal/endpoint"
+	"github.com/maussoft/ssha4win/internal/ui"
 	"github.com/rodrigocfd/windigo/co"
 	wui "github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"

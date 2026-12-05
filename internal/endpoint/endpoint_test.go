@@ -25,7 +25,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/mevdschee/ssha4win/internal/sshagent"
+	"github.com/maussoft/ssha4win/internal/sshagent"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 	"golang.org/x/sys/windows"

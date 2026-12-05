@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mevdschee/ssha4win/internal/config"
-	"github.com/mevdschee/ssha4win/internal/endpoint"
-	"github.com/mevdschee/ssha4win/internal/sshagent"
+	"github.com/maussoft/ssha4win/internal/config"
+	"github.com/maussoft/ssha4win/internal/endpoint"
+	"github.com/maussoft/ssha4win/internal/sshagent"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"

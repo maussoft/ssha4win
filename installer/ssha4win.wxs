@@ -16,7 +16,7 @@
 
     <Icon Id="ssha4win.ico" SourceFile="$(var.IconPath)"/>
     <Property Id="ARPPRODUCTICON" Value="ssha4win.ico"/>
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mevdschee/ssha4win"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/maussoft/ssha4win"/>
 
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">

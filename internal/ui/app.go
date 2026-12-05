@@ -12,9 +12,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/mevdschee/ssha4win/internal/config"
-	"github.com/mevdschee/ssha4win/internal/endpoint"
-	"github.com/mevdschee/ssha4win/internal/sshagent"
+	"github.com/maussoft/ssha4win/internal/config"
+	"github.com/maussoft/ssha4win/internal/endpoint"
+	"github.com/maussoft/ssha4win/internal/sshagent"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
@@ -24,8 +24,8 @@ import (
 
 const (
 	appName = "ssha4win"
-	repoURL = "https://github.com/mevdschee/ssha4win"
-	author  = "Maurits van der Schee"
+	repoURL = "https://github.com/maussoft/ssha4win"
+	author  = "Maussoft B.V."
 
 	// The icons, RT_GROUP_ICON in winres/winres.json.
 	iconApp    = 1 // a green key: the program, and in the tray "a key is unlocked"

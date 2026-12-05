@@ -16,7 +16,7 @@ import (
 )
 
 // LatestReleaseURL is the GitHub API endpoint for the newest release.
-const LatestReleaseURL = "https://api.github.com/repos/mevdschee/ssha4win/releases/latest"
+const LatestReleaseURL = "https://api.github.com/repos/maussoft/ssha4win/releases/latest"
 
 // Release is the part of the GitHub release JSON the update check needs.
 type Release struct {

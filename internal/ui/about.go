@@ -18,7 +18,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/mevdschee/ssha4win/internal/update"
+	"github.com/maussoft/ssha4win/internal/update"
 	"github.com/rodrigocfd/windigo/co"
 	"github.com/rodrigocfd/windigo/ui"
 	"github.com/rodrigocfd/windigo/win"
@@ -30,8 +30,8 @@ func inRect(rc win.RECT, pt win.POINT) bool {
 }
 
 func (a *App) showAbout() {
-	wnd := newModal(a.owner(), ui.OptsModal().Title("About "+appName).Size(ui.Dpi(440, 190)), 0)
-	x, w := 124, 300
+	wnd := newModal(a.owner(), ui.OptsModal().Title("About "+appName).Size(ui.Dpi(460, 190)), 0)
+	x, w := 124, 320
 	text := func(t string, y, h int) *ui.Static { return label(wnd, t, x, y, w, h, 0) }
 	ver := "Version " + a.version
 	if !update.IsRelease(a.version) {
@@ -40,7 +40,7 @@ func (a *App) showAbout() {
 	title := text(appName, 20, 34)
 	text(ver, 58, 20)
 	text("An SSH agent for Windows in the notification area.", 86, 20)
-	text(fmt.Sprintf("© %d %s", max(time.Now().Year(), 2026), author), 114, 20)
+	text(fmt.Sprintf("© %d %s (author: Maurits van der Schee)", max(time.Now().Year(), 2026), author), 114, 20)
 	text("Released under the MIT License.", 136, 20)
 
 	wnd.On().WmCommandAccelMenu(uint16(co.ID_OK), func() { closeModal(wnd) })     // Enter
@@ -54,7 +54,7 @@ func (a *App) showAbout() {
 	titleFont := createFont(&big)
 	iconSize := ui.DpiX(72)
 	hInst, _ := a.wnd.Hwnd().HInstance()
-	icon, _, _ := procLoadImageW.Call(uintptr(hInst), iconApp, 1, uintptr(iconSize), uintptr(iconSize), 0) // IMAGE_ICON
+	icon := loadIconScaledDown(uintptr(hInst), iconApp, iconSize)
 
 	wnd.On().WmCreate(func(_ ui.WmCreate) int {
 		for _, c := range wnd.Hwnd().EnumChildWindows() {

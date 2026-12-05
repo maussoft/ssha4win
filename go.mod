@@ -1,4 +1,4 @@
-module github.com/mevdschee/ssha4win
+module github.com/maussoft/ssha4win
 
 go 1.27.3
 

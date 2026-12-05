@@ -83,7 +83,7 @@ Git commit or tag". When the request came in through agent forwarding, the
 server it was forwarded to is shown too.
 
 With "Ask before every use of a key" on, that is what the question shows,
-here for a login by [srdp4win](https://github.com/mevdschee/srdp4win):
+here for a login by [srdp4win](https://github.com/maussoft/srdp4win):
 
 ![The question before a key is used](screenshot4.png)
 
@@ -119,7 +119,7 @@ that. In `~/.bashrc` of the WSL distribution (after
 ## Install
 
 Download `ssha4win-<version>-amd64.msi` from the
-[releases](https://github.com/mevdschee/ssha4win/releases) and run it. It
+[releases](https://github.com/maussoft/ssha4win/releases) and run it. It
 installs `ssha4win.exe` in `%LOCALAPPDATA%\Programs\ssha4win` and adds a
 "ssha4win" shortcut to the Start menu. It installs for the current user only,
 so it does not need admin rights. Newer versions replace older ones. The
