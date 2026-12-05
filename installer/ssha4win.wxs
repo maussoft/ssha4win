@@ -7,7 +7,7 @@
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="ssha4win" Language="1033" Version="$(var.Version)"
-           Manufacturer="Maurits van der Schee" UpgradeCode="CF7F60E2-95A7-4F15-9D63-AE9FF4CFB320">
+           Manufacturer="Maussoft B.V." UpgradeCode="CF7F60E2-95A7-4F15-9D63-AE9FF4CFB320">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
              Description="ssha4win $(var.Version)" Comments="SSH agent for Windows in the notification area"/>
     <Media Id="1" Cabinet="ssha4win.cab" EmbedCab="yes"/>
