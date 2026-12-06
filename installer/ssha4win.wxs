@@ -65,6 +65,14 @@
       </Directory>
     </Directory>
 
+    <!-- Start the app when an update, or an install with the full user
+         interface, is done: not after a silent install (install4win, winget)
+         and not when it is removed. -->
+    <CustomAction Id="LaunchApp" FileKey="ssha4win.exe" ExeCommand="" Return="asyncNoWait"/>
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApp" After="InstallFinalize">NOT REMOVE AND UILevel=5</Custom>
+    </InstallExecuteSequence>
+
     <Feature Id="Main" Level="1">
       <ComponentRef Id="MainExecutable"/>
       <ComponentRef Id="AppPath"/>
