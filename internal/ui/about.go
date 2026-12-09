@@ -8,10 +8,8 @@ package ui
 // the project. No buttons: Esc, Enter or the window's close button close it.
 
 import (
-	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
@@ -126,52 +124,19 @@ func installed() bool {
 	return strings.EqualFold(filepath.Clean(filepath.Dir(exe)), filepath.Clean(dir))
 }
 
-// checkForUpdates runs from the menu: it asks GitHub for the latest release
-// and offers to install it when it is newer. Nothing is checked
-// automatically.
+// checkForUpdates runs from the menu of the notification area icon; see
+// updatecheck.go.
 func (a *App) checkForUpdates() {
-	if !update.IsRelease(a.version) {
-		a.msgBox("This is a development build ("+a.version+"). Updates are only for installed releases.", co.MB_ICONINFORMATION)
-		return
-	}
-	restore := waitCursor()
-	r, ok, err := update.Latest(context.Background(), a.version)
-	restore()
-	switch {
-	case err != nil:
-		a.msgBox("Could not check for updates.\n\n"+err.Error(), co.MB_ICONEXCLAMATION)
-		return
-	case !ok || !update.Newer(r.Version, a.version):
-		a.msgBox(appName+" is up to date. You have the latest version ("+a.version+").", co.MB_ICONINFORMATION)
-		return
-	case !installed():
-		// A portable copy: the MSI would install a second copy next to it.
-		ret := a.msgBox(fmt.Sprintf("%s %s is available (you have %s).\n\nThis copy is not installed, so it cannot update itself. Open the download page?",
-			appName, r.Version, a.version), co.MB_YESNO|co.MB_ICONINFORMATION)
-		if ret == co.ID_YES {
-			shellOpen(a.wnd.Hwnd(), repoURL+"/releases/latest")
-		}
-		return
-	}
-	ret := a.msgBox(fmt.Sprintf("%s %s is available (you have %s).\n\nDownload and install it now? %s closes for the installation, which locks the keys. Start it again afterwards.",
-		appName, r.Version, a.version, appName), co.MB_YESNO|co.MB_ICONINFORMATION)
-	if ret != co.ID_YES {
-		return
-	}
-	restore = waitCursor()
-	path, err := update.Download(context.Background(), r, os.TempDir(), nil)
-	restore()
-	if err == nil {
-		// msiexec shows the installer; the MSI replaces the running version,
-		// so quit to release ssha4win.exe.
-		log := filepath.Join(os.TempDir(), appName+"-update.log")
-		err = exec.Command("msiexec", "/i", path, "/l*v", log).Start()
-	}
-	if err != nil {
-		a.msgBox("Could not install the update.\n\n"+err.Error(), co.MB_ICONEXCLAMATION)
-		return
-	}
-	a.wnd.Hwnd().DestroyWindow()
+	checkUpdates(updateHooks{
+		version: a.version,
+		owner:   func() ui.Parent { return a.owner() },
+		modal:   func(o *ui.VarOptsModal) *ui.Modal { return newModal(a.owner(), o, 0) },
+		msgBox:  a.msgBox,
+		note:    "The installation locks the keys.",
+		quit: func() {
+			a.wnd.Hwnd().DestroyWindow()
+		},
+	})
 }
 
 // The start with Windows. The installer writes the command to the Run key
