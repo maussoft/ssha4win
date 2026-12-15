@@ -16,6 +16,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -62,6 +63,7 @@ func checkUpdates(h updateHooks) {
 		func(ctx context.Context, _ func(done, total int64)) error {
 			var err error
 			r, ok, err = update.Latest(ctx, h.version)
+			slog.Info("update check", "latest", r.Version, "err", err)
 			return err
 		})
 	switch {
@@ -104,6 +106,7 @@ func checkUpdates(h updateHooks) {
 			func(ctx context.Context, progress func(done, total int64)) error {
 				var err error
 				path, err = update.Download(ctx, r, dir, progress)
+				slog.Info("update download", "file", r.MsiName, "err", err)
 				return err
 			})
 	}

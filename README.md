@@ -181,6 +181,10 @@ The settings and the names of the key files in the list are in
 `%APPDATA%\ssha4win\settings.json`. Keys and passphrases are not stored
 anywhere. The only network access is the update check you start yourself.
 
+ssha4win keeps no log. When you record a problem in bugs4win, ssha4win sends to
+it what you do and what it does, with pictures of its windows, until you stop the
+recording. What you type in password boxes is left out.
+
 ## Build (on Linux)
 
 Install the tools once:

@@ -5,6 +5,7 @@ package ui
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -470,6 +471,7 @@ func (a *App) showMenu() {
 }
 
 func (a *App) command(id uint16, keys []sshagent.KeyInfo) {
+	slog.Debug("menu", "id", id)
 	switch {
 	case id >= cmdRemove && int(id-cmdRemove) < len(keys):
 		a.removeKey(keys[id-cmdRemove])

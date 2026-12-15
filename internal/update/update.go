@@ -39,6 +39,9 @@ const Signer = "Maussoft B.V."
 // verify checks the signature of a downloaded file.
 var verify = verifySignature
 
+// Verify checks that a file is signed by Maussoft B.V.
+func Verify(path string) error { return verify(path) }
+
 // ParseRelease reads a GitHub "latest release" response and finds the MSI.
 func ParseRelease(data []byte) (Release, bool) {
 	var r struct {
