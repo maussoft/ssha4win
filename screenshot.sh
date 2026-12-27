@@ -42,6 +42,43 @@ mkdir -p "$fonts"
 exec 9>"$cache/lock"
 flock 9
 
+# The fonts of Windows may not be passed on, so without them others that look
+# like them are used. To get the real ones, give it the install.wim of a Windows
+# 11 ISO once (needs wimtools), they are kept in ~/.cache/4win-screenshot:
+#
+#   WINDOWS_WIM=/mnt/sources/install.wim ./screenshot.sh
+windows=$cache/windows
+if [ -n "$WINDOWS_WIM" ]; then
+	command -v wimlib-imagex >/dev/null || { echo "missing: wimlib-imagex (wimtools)" >&2; exit 1; }
+	rm -rf "$windows.tmp"
+	wimlib-imagex extract "$WINDOWS_WIM" 1 --no-acls --dest-dir="$windows.tmp" \
+		/Windows/Fonts/{segoeui,segoeuib,seguisb,seguisym,SegUIVar,consola,consolab,calibri,calibrib,calibrii}.ttf >/dev/null
+	# Wine cannot use the variable font: make a regular and a semibold one of it.
+	python3 - "$windows.tmp" <<'PY'
+import sys
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+family = "Segoe UI Variable Text"
+for file, weight, style in ("segvar", 400, "Regular"), ("segvarb", 600, "Bold"):
+    f = TTFont(sys.argv[1] + "/SegUIVar.ttf")
+    del f["GPOS"]  # fontTools trips over it, and GDI does not kern
+    f = instantiateVariableFont(f, {"opsz": 10.5, "wght": weight})
+    for i in 1, 2, 4, 6, 16, 17, 21, 22, 25:
+        f["name"].removeNames(nameID=i)
+    for i, s in {1: family, 2: style, 4: family + " " + style, 6: "SegoeUIVariableText-" + style}.items():
+        f["name"].setName(s, i, 3, 1, 0x409)
+    bold = style == "Bold"
+    f["OS/2"].usWeightClass = 700 if bold else 400
+    f["OS/2"].fsSelection = f["OS/2"].fsSelection & ~0x61 | (0x20 if bold else 0x40)
+    f["head"].macStyle = int(bold)
+    f.save(sys.argv[1] + "/" + file + ".ttf")
+PY
+	rm "$windows.tmp/SegUIVar.ttf"
+	mkdir -p "$windows"
+	mv "$windows.tmp"/*.ttf "$windows/"
+	rmdir "$windows.tmp"
+fi
+
 # Wine has no Segoe UI, Consolas and Calibri. Selawik (of Microsoft),
 # Inconsolata made as wide as Consolas, and Carlito take their places: their
 # letters are as wide, so everything fits as it does on Windows.
@@ -80,9 +117,17 @@ for i, s in {1: "Shot Mono", 2: "Regular", 4: "Shot Mono", 6: "ShotMono-Regular"
 f.save(sys.argv[2])
 PY
 
+# The regular and semibold font of the windows. The real fonts have a Wine
+# prefix of their own.
+prefix=$cache/prefix ui=$fonts/selawk.ttf semibold=$fonts/selawksb.ttf boldfile=selawkb.ttf family=Selawik
+if [ -f "$windows/segoeui.ttf" ]; then
+	fonts=$windows prefix=$cache/prefix-windows
+	ui=$fonts/segoeui.ttf semibold=$fonts/seguisb.ttf boldfile=segoeuib.ttf family="Segoe UI"
+fi
+
 # Start the invisible display.
 tmp=$(mktemp -d)
-export WINEPREFIX=$cache/prefix WINEDEBUG=-all LC_ALL=C.UTF-8
+export WINEPREFIX=$prefix WINEDEBUG=-all LC_ALL=C.UTF-8
 export WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree=;mshtml="
 xvfb=
 cleanup() {
@@ -101,14 +146,32 @@ unset WAYLAND_DISPLAY
 # scaling and a caret that does not blink.
 [ -f "$WINEPREFIX/system.reg" ] || timeout 90 wineboot -i >/dev/null 2>&1 9>&-
 cp "$fonts"/*.ttf "$WINEPREFIX/drive_c/windows/Fonts/"
-python3 - >"$tmp/setup.reg" <<'PY'
-import struct
+# For weight 600 Windows takes the semibold font, but Wine the bold one: make
+# the semibold font the bold one of the family. An app that uses weight 700 has
+# bold=700 above.
+[ "$bold" = 700 ] || python3 - "$semibold" "$WINEPREFIX/drive_c/windows/Fonts/$boldfile" "$family" <<'PY'
+import sys
+from fontTools.ttLib import TTFont
+f = TTFont(sys.argv[1])
+family = sys.argv[3]
+for i in 1, 2, 4, 6, 16, 17, 21, 22:
+    f["name"].removeNames(nameID=i)
+for i, s in {1: family, 2: "Bold", 4: family + " Bold", 6: family.replace(" ", "") + "-Bold"}.items():
+    f["name"].setName(s, i, 3, 1, 0x409)
+f["OS/2"].usWeightClass = 700
+f["OS/2"].fsSelection = f["OS/2"].fsSelection & ~0x40 | 0x20
+f["head"].macStyle |= 1
+f.save(sys.argv[2])
+PY
+python3 - "$family" >"$tmp/setup.reg" <<'PY'
+import struct, sys
 font = struct.pack("<5i8B", 9, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0) + "Segoe UI".encode("utf-16le").ljust(64, b"\0")
 font = "hex:" + ",".join("%02x" % b for b in font)
 # Selawik has no Greek, such as the sum sign.
 link = ",".join("%02x" % b for b in b"carlito.ttf,Carlito\0\0")
-print(r'''REGEDIT4
-
+print("REGEDIT4")
+if sys.argv[1] == "Selawik":
+    print(r'''
 [HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
 "Segoe UI"="Selawik"
 "Segoe UI Semibold"="Selawik Semibold"
@@ -117,7 +180,8 @@ print(r'''REGEDIT4
 
 [HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontLink\SystemLink]
 "Selawik"=hex(7):LINK
-"Selawik Bold"=hex(7):LINK
+"Selawik Bold"=hex(7):LINK'''.replace("LINK", link))
+print(r'''
 
 [HKEY_CURRENT_USER\Control Panel\Desktop]
 "LogPixels"=dword:000000c0
@@ -128,7 +192,7 @@ print(r'''REGEDIT4
 [HKEY_CURRENT_USER\Control Panel\Colors]
 "Hilight"="0 120 215"
 
-[HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics]'''.replace("LINK", link))
+[HKEY_CURRENT_USER\Control Panel\Desktop\WindowMetrics]''')
 for name in "CaptionFont", "SmCaptionFont", "MenuFont", "StatusFont", "MessageFont", "IconFont":
     print('"%s"=%s' % (name, font))
 PY
@@ -251,7 +315,7 @@ menu() { # picture.png label...
 			exit 1
 		}
 		draw+=(-annotate "+$x+28" "$label")
-		n=$(convert -debug annotate xc: -font "$fonts/selawk.ttf" -pointsize 24 -annotate 0 "$label" null: 2>&1 |
+		n=$(convert -debug annotate xc: -font "$ui" -pointsize 24 -annotate 0 "$label" null: 2>&1 |
 			sed -n 's/.* width: \([0-9]*\).*/\1/p' | tail -1)
 		x=$((x + n + 28))
 	done
@@ -259,7 +323,7 @@ menu() { # picture.png label...
 	convert -size "${w}x$((h + 3))" xc:"$back" \
 		\( "$pic" -crop "${w}x$((h - 37))+0+37" +repage \) -geometry +0+40 -composite \
 		-fill "$line" -draw "rectangle 0,38 $((w - 1)),39" \
-		-font "$fonts/selawk.ttf" -pointsize 24 -fill "$text" "${draw[@]}" "$pic"
+		-font "$ui" -pointsize 24 -fill "$text" "${draw[@]}" "$pic"
 }
 
 # popup replaces a popup menu of Wine by that of Windows 11: round corners, thin
@@ -278,7 +342,7 @@ popup() { # picture.png label...
 		fi
 		kind= label=$row
 		case $row in [+~\>]*) kind=${row:0:1} label=${row:1} ;; esac
-		n=$(convert -debug annotate xc: -font "$fonts/selawk.ttf" -pointsize 24 -annotate 0 "$label" null: 2>&1 |
+		n=$(convert -debug annotate xc: -font "$ui" -pointsize 24 -annotate 0 "$label" null: 2>&1 |
 			sed -n 's/.* width: \([0-9]*\).*/\1/p' | tail -1)
 		[ "$n" -le "$width" ] || width=$n
 		# What Wine shows in this row: the text, and at its sides a tick or an arrow.
@@ -310,7 +374,7 @@ popup() { # picture.png label...
 	draw=("${draw[@]//RIGHT/$((w - 32))}")
 	convert -size "${w}x$h" xc:none -fill '#f9f9f9' -stroke '#c8c8c8' -strokewidth 2 \
 		-draw "roundrectangle 1,1 $((w - 2)),$((h - 2)) 15,15" -stroke none \
-		-font "$fonts/selawk.ttf" -pointsize 24 "${draw[@]}" "$pic"
+		-font "$ui" -pointsize 24 "${draw[@]}" "$pic"
 }
 
 # dark tells if a part of a picture has black in it: 1 or 0.
@@ -344,7 +408,7 @@ frame() { # in.png out.png title [dialog|fixed]
 	convert -size "${w}x$((h + 60))" xc:"$back" \
 		"$1" -geometry +0+60 -composite \
 		\( winres/icon.png -resize 32x32 \) -geometry +16+12 -composite \
-		-font "$fonts/selawk.ttf" -pointsize 24 -fill "$text" -annotate +60+38 "$3" \
+		-font "$ui" -pointsize 24 -fill "$text" -annotate +60+38 "$3" \
 		-fill none -stroke "$text" -strokewidth 2 \
 		-draw "line $((w - 56)),18 $((w - 36)),38 line $((w - 36)),18 $((w - 56)),38" \
 		"${draw[@]}" "$tmp/window.png"
