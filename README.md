@@ -206,6 +206,14 @@ desktop. The programs of the Linux desktop reach the agent in Wine through
 the relay that WSL uses, see the top of `run.sh`.
 `SSHA4WIN_THEME=dark ./run.sh` shows the dark colours.
 
+`./run.sh --demo` starts it with keys that are made up, for screenshots, and
+asks the question that comes before a key is used. No key or setting is read,
+nothing is saved and other programs cannot reach the keys, so it can run next to
+the real one.
+
+`./screenshot.sh` makes the pictures in this readme, with `--demo`
+in Wine and the title bar of Windows 11 drawn around it.
+
 `go test ./...` tests the agent itself on Linux, with the `ssh` and `ssh-add`
 of the computer if they are installed. The named pipe and the Pageant window
 only exist on Windows; their tests run with Wine:

@@ -78,6 +78,7 @@ type App struct {
 	version  string
 	cfg      *config.Settings
 	cfgDir   string
+	demo     bool // made-up keys that nothing can use, and nothing is saved
 	kr       *sshagent.Keyring
 	listener *endpoint.Listener
 	pageant  *endpoint.Pageant
@@ -105,19 +106,26 @@ type Options struct {
 	// Autostart tells that Windows started the program when the user
 	// signed in: nothing is shown, and it ends when that is switched off.
 	Autostart bool
+	// Demo starts with keys that are made up, for screenshots. Programs
+	// cannot reach them, and nothing is read or saved.
+	Demo bool
 }
 
 // Run starts the agent and shows the tray icon. It returns the exit code
 // when the user quits.
 func Run(version string, opts Options) int {
-	a := &App{version: version}
-	a.cfgDir, _ = config.Dir()
+	a := &App{version: version, demo: opts.Demo}
 	var first bool
-	a.cfg, first = config.Load(a.cfgDir)
+	if a.demo {
+		a.cfg = config.Default()
+	} else {
+		a.cfgDir, _ = config.Dir()
+		a.cfg, first = config.Load(a.cfgDir)
+	}
 	if opts.Autostart && !a.cfg.Autostart {
 		return 0
 	}
-	if !singleInstance() {
+	if !a.demo && !singleInstance() {
 		if !opts.Autostart {
 			win.HWND(0).MessageBox(appName+" is already running. Its icon, a key, is in the notification area of the taskbar.",
 				appName, co.MB_ICONINFORMATION)
@@ -132,7 +140,9 @@ func Run(version string, opts Options) int {
 	a.kr.Confirm = a.confirm
 	a.kr.KnownHost = knownHost
 	a.applyPolicy()
-	if first {
+	if a.demo {
+		a.demoKeys()
+	} else if first {
 		home, _ := os.UserHomeDir()
 		for _, path := range config.DefaultKeys(home) {
 			a.kr.AddFile(path) // what is not a key is left out
@@ -141,6 +151,9 @@ func Run(version string, opts Options) int {
 		a.kr.Restore(a.cfg.Keys)
 	}
 
+	if a.demo {
+		return a.run(false)
+	}
 	var err error
 	if a.listener, err = endpoint.ListenPipe(endpoint.PipeName); err != nil {
 		text := "Cannot open " + endpoint.PipeName + ".\n\n" + err.Error()
@@ -152,7 +165,11 @@ func Run(version string, opts Options) int {
 		win.HWND(0).MessageBox(text, appName, co.MB_ICONEXCLAMATION)
 		return 1
 	}
+	return a.run(first)
+}
 
+// run makes the window and handles its messages until the user quits.
+func (a *App) run(first bool) int {
 	a.wnd = ui.NewMain(ui.OptsMain().
 		Title(appName).
 		ClassName(appName).
@@ -221,7 +238,11 @@ func (a *App) events(first bool) {
 		procWTSRegisterSessionNotification.Call(uintptr(h), 0) // NOTIFY_FOR_THIS_SESSION
 		a.applyPageant()
 		h.SetTimer(timerExpire, expireEvery)
-		go endpoint.Serve(a.listener, a.kr)
+		if a.demo {
+			go a.demoRequest()
+		} else {
+			go endpoint.Serve(a.listener, a.kr)
+		}
 		if first {
 			a.saveSettings() // from now on it is not the first run
 			a.tray.balloon(appName+" is running", "Click the key in the notification area to unlock a key for ssh and Git.")
@@ -295,7 +316,9 @@ func (a *App) events(first bool) {
 
 	on.WmDestroy(func() {
 		h := a.wnd.Hwnd()
-		a.listener.Close()
+		if a.listener != nil {
+			a.listener.Close()
+		}
 		if a.pageant != nil {
 			a.pageant.Close()
 			a.pageant = nil
@@ -331,6 +354,9 @@ func (a *App) applyPolicy() {
 // applyPageant starts or stops answering as Pageant. It reports whether
 // the setting could be followed, which is not so when PuTTY's Pageant runs.
 func (a *App) applyPageant() error {
+	if a.demo {
+		return nil
+	}
 	switch {
 	case a.cfg.Pageant && a.pageant == nil:
 		p, err := endpoint.StartPageant(a.kr.Handle)
@@ -346,6 +372,9 @@ func (a *App) applyPageant() error {
 }
 
 func (a *App) saveSettings() {
+	if a.demo {
+		return
+	}
 	if err := a.cfg.Save(a.cfgDir); err != nil {
 		a.msgBox("Could not save the settings.\n\n"+err.Error(), co.MB_ICONEXCLAMATION)
 	}

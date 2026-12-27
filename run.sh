@@ -6,6 +6,7 @@
 # Cross compiles ssha4win.exe for Windows and runs it with Wine:
 #
 #   ./run.sh
+#   ./run.sh --demo     # made up keys, for screenshots
 #
 # The icon appears in the system tray of the desktop, or in a small window
 # of its own when the desktop has none. Wine keeps its own %APPDATA% and

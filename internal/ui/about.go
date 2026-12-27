@@ -158,7 +158,7 @@ func autostartCommand() string {
 
 // autostart reports whether the program starts when the user signs in.
 func (a *App) autostart() bool {
-	if installed() {
+	if a.demo || installed() {
 		return a.cfg.Autostart
 	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE)
@@ -172,7 +172,7 @@ func (a *App) autostart() bool {
 
 // setAutostart changes it; the caller saves the settings.
 func (a *App) setAutostart(on bool) error {
-	if installed() {
+	if a.demo || installed() {
 		a.cfg.Autostart = on
 		return nil
 	}

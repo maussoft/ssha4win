@@ -799,3 +799,17 @@ func TestRestore(t *testing.T) {
 		t.Fatalf("after unlock: %+v", keys[1])
 	}
 }
+
+func TestAddBackend(t *testing.T) {
+	kr := New()
+	changes := 0
+	kr.OnChange = func() { changes++ }
+	k := kr.AddBackend("/home/sam/.ssh/id_demo", &FileBackend{path: "/home/sam/.ssh/id_demo"})
+	if k.Name != "id_demo" || k.Unlocked || changes != 1 {
+		t.Errorf("%+v after %d changes", k, changes)
+	}
+	kr.LockAll()
+	if len(kr.Keys()) != 1 {
+		t.Error("locking took the key out of the list")
+	}
+}

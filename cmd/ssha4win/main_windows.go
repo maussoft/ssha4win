@@ -40,6 +40,8 @@ func main() {
 		switch strings.ToLower(arg) {
 		case "--autostart", "-autostart", "/autostart":
 			opts.Autostart = true
+		case "--demo", "-demo", "/demo":
+			opts.Demo = true
 		case "--relay", "-relay", "/relay":
 			if err := endpoint.Relay(endpoint.PipeName, os.Stdin, os.Stdout); err != nil {
 				fmt.Fprintln(os.Stderr, appName+":", err)
@@ -47,7 +49,7 @@ func main() {
 			}
 			return
 		default:
-			wui.MsgError(nil, appName, "Unknown argument", arg+"\n\nUsage: ssha4win [--autostart]\n            ssha4win --relay")
+			wui.MsgError(nil, appName, "Unknown argument", arg+"\n\nUsage: ssha4win [--autostart]\n            ssha4win --demo\n            ssha4win --relay")
 			os.Exit(1)
 		}
 	}

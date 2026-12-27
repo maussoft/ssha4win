@@ -268,6 +268,19 @@ func (kr *Keyring) Restore(paths []string) {
 	}
 }
 
+// AddBackend puts a key in the list that has the name of a key file and is
+// not read from one, such as the keys of the demo.
+func (kr *Keyring) AddBackend(path string, b Backend) KeyInfo {
+	kr.mu.Lock()
+	e := &entry{id: kr.nextID, path: path, backend: b}
+	kr.nextID++
+	kr.keys = append(kr.keys, e)
+	info := kr.info(e)
+	kr.mu.Unlock()
+	kr.changed()
+	return info
+}
+
 // Remove takes a key out of the list.
 func (kr *Keyring) Remove(id int) {
 	kr.mu.Lock()
